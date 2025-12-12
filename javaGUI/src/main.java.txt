@@ -1,0 +1,86 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(Main::createUI);
+    }
+
+    private static void createUI() {
+
+        JFrame frame = new JFrame("Data Retrieval GUI Project");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(600, 700);
+        frame.setLayout(new BorderLayout());
+
+        JTextArea requirementsArea = new JTextArea(6, 40);
+        requirementsArea.setBorder(BorderFactory.createTitledBorder("User Requirements"));
+        requirementsArea.setLineWrap(true);
+        requirementsArea.setWrapStyleWord(true);
+
+        JTextArea csvArea = new JTextArea(6, 40);
+        csvArea.setEditable(false);
+        csvArea.setBorder(BorderFactory.createTitledBorder("CSV Data Loading"));
+
+        JButton loadCSVBtn = new JButton("Load CSV File");
+
+        JPanel csvPanel = new JPanel(new BorderLayout());
+        csvPanel.add(loadCSVBtn, BorderLayout.NORTH);
+        csvPanel.add(new JScrollPane(csvArea), BorderLayout.CENTER);
+
+        JTextArea mapArea = new JTextArea(6, 40);
+        mapArea.setEditable(false);
+        mapArea.setBorder(BorderFactory.createTitledBorder("Map Output (Key - Value)"));
+
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+
+        mainPanel.add(new JScrollPane(requirementsArea));
+        mainPanel.add(Box.createVerticalStrut(15));
+        mainPanel.add(csvPanel);
+        mainPanel.add(Box.createVerticalStrut(15));
+        mainPanel.add(new JScrollPane(mapArea));
+
+        frame.add(mainPanel, BorderLayout.CENTER);
+        frame.setVisible(true);
+
+        loadCSVBtn.addActionListener(e -> {
+            JFileChooser chooser = new JFileChooser();
+            int result = chooser.showOpenDialog(frame);
+
+            if (result == JFileChooser.APPROVE_OPTION) {
+
+                File file = chooser.getSelectedFile();
+
+                try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+
+                    csvArea.setText("");
+                    mapArea.setText("");
+
+                    String line;
+                    Map<String, String> map = new LinkedHashMap<>();
+
+                    while ((line = br.readLine()) != null) {
+                        csvArea.append(line + "\n");
+
+                        String[] parts = line.split(",");
+                        if (parts.length >= 2) {
+                            map.put(parts[0].trim(), parts[1].trim());
+                        }
+                    }
+
+                    for (String key : map.keySet()) {
+                        mapArea.append(key + " : " + map.get(key) + "\n");
+                    }
+
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(frame, "Error reading CSV file");
+                }
+            }
+        });
+    }
+}
